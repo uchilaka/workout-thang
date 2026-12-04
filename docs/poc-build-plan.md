@@ -2,47 +2,76 @@
 
 ## Context
 
-Workout Thang is a personal workout app for its author and a few friends. It plans a week of workouts ahead and then runs each day's session: strength sets with rest timers, timed intervals with audio and haptic cues, and cardio. Each exercise carries an optional YouTube demo. Recovery sessions (mobility, stretching) are deliberately left for a later phase.
+Workout Thang is a warm, encouraging workout tracker for its author and a few friends. Design review in Claude Design (v1, 2026-12-04) narrowed the first build to two use cases:
 
-The goal of this first build is a demo-ready proof of concept on the iOS Simulator, built agentically: after the design review, Claude builds through to the demo on its own and stops only for blockers or decisions the user must make. The design system comes first so every screen is built from the same tokens and components rather than being restyled later.
+1. **PT recovery.** Someone in physical therapy (PT) sets up their exercise routine for the week, with YouTube videos from their PT as a reference for correct form, and tracks each session: sets done, how each exercise felt, and notes to bring to the next PT visit.
+2. **Accountability buddies.** When they start a workout, the app tells their chosen buddies, inside the app, and buddies can send back a one-tap cheer that shows up mid-workout.
+
+The goal is a demo-ready proof of concept (PoC) on the iOS Simulator, built agentically: Claude builds through to the demo on its own and stops only for blockers or decisions the user must make. The earlier v0 scope (strength, interval, and cardio runners with timers) is archived in `design/archive/` and is not part of this build.
 
 ## Technical Design
 
-**Stack.** Flutter, in Dart, targeting iOS only for now. All data stays on the device: no accounts, no backend, nothing to host. That keeps the PoC clear of hosting questions.
+**Stack.** Flutter (Dart), iOS only for now. Two kinds of data, kept apart on purpose:
 
-**Source-of-truth split.** Claude Design owns how the app looks. The repo owns how it behaves, and the code that implements both.
+- **On the device (drift, a typed SQLite library):** the exercise plan, the week, sets, "how did that feel" answers, pain flags, and notes for the PT. This is health information, and none of it leaves the phone.
+- **In Firebase (Google Cloud):** just enough to make buddies work: display names, buddy links, invites, "started a workout" alerts, and cheers. It gives sign-in and a realtime database without us writing or hosting a server.
 
 ```
- Claude Design ──export──▶ design/claude-design-export/
-                                  │ reconcile (agent)
-                                  ▼
- design/tokens/tokens.json ──generate──▶ packages/thang_design
-   (DTCG, contrast-checked)               (ThemeData + extensions,
-                                           components, goldens)
-                                  │
- design/UX_FLOWS.md ─────────────▶ app/  (features, state, data)
-   (behavior contract)                    │
-                                          ▼
-                                  drift (SQLite, on device)
+┌──────────── iPhone (Alex) ────────────┐
+│  Flutter app                          │
+│  ├─ thang_design  (tokens → theme,    │
+│  │                 components)        │
+│  ├─ PT plan + logs ──▶ drift (SQLite) │   health data:
+│  │                     on device only │   never uploaded
+│  └─ BuddyService ─────────┐           │
+└───────────────────────────┼───────────┘
+                            ▼
+              ┌─ Firebase (GCP) ──────────┐
+              │ Auth: anonymous + name    │
+              │ Firestore: buddies,       │
+              │   invites, alerts, cheers │
+              │ Security rules: buddies   │
+              │   read only their alerts  │
+              └───────────┬───────────────┘
+                          ▼ realtime listener
+              ┌─ iPhone (Sam, buddy) ─────┐
+              │ in-app alert → cheer      │
+              └───────────────────────────┘
+```
+
+**How a buddy alert travels.** Alerts are in-app only, so no push notifications and no Apple Push setup. A buddy sees the alert the next time their app is open, or right away if it already is.
+
+```mermaid
+sequenceDiagram
+    participant A as Alex's app
+    participant F as Firestore
+    participant S as Sam's app
+    A->>F: Write alert (from Alex, to [Sam, Priya], workout name only if opted in)
+    F-->>A: Write accepted (rules: sender is Alex, every recipient is Alex's buddy)
+    F-->>S: Listener delivers the alert (rules: Sam is a recipient)
+    S->>F: Write cheer (to Alex, preset message, about this alert)
+    F-->>A: Listener delivers the cheer
+    A->>A: Show dismissible cheer banner above the current exercise
 ```
 
 **Why these choices:**
-- *Generated theme over a hand-written one:* when the Claude Design export changes a value, the update is one regenerate and nothing gets edited by hand. A golden-test diff shows exactly what moved.
-- *drift (typed SQLite) over key-value storage:* week plans, templates, and set logs are relational, and history queries ("last time I did goblet squats") need joins.
-- *Riverpod for state:* a widely used Flutter choice, it makes timers and session state testable without widgets.
-- *Timers store end times, not tick counts:* this keeps them correct across screen lock and backgrounding, the classic failure in workout timers.
-- *Embedded YouTube iframe player with an "Open in YouTube" fallback:* some videos block embedding, and the official iframe player is the supported route.
+- *Firebase over our own AWS backend:* the buddy feature is a few small collections and realtime listeners. Firebase covers sign-in, storage, and realtime delivery with no server to write or run. The trade-off is a vendor SDK, contained behind a `BuddyService` interface.
+- *Anonymous sign-in plus a display name:* Sign in with Apple needs a paid Apple Developer account, and email sign-in adds screens nobody designed. The catch is that deleting the app loses the identity. That's fine for a PoC with friends, and listed as a known gap.
+- *Firebase Local Emulator Suite for all development and tests:* the agent can build and test the whole buddy flow, security rules included, without a live project, and demo it with two simulators signed in as two people. The live project is only needed for real phones.
+- *Generated theme over a hand-written one:* `design/tokens/tokens.json` is regenerated into Dart, so the next Claude Design change is one regenerate plus a golden-test diff.
+- *Form videos open YouTube instead of embedding:* this matches the v1 screens, avoids videos that block embedding, and drops the embedded-player dependency.
+- *The streak counts planned sessions in a row:* rest days in a three-day PT week don't break it (decided 2026-12-04).
 
-**Agentic iteration loop.** Each milestone runs the same loop until its exit criteria pass:
+**Agentic iteration loop.** Each milestone repeats this until its exit criteria pass:
 
 ```mermaid
 flowchart LR
-    Spec[Read UX_FLOWS and DESIGN_SYSTEM] --> Test[Write widget and unit tests first]
+    Spec[Read UX_FLOWS, DESIGN_SYSTEM and the screen export] --> Test[Write tests first]
     Test --> Build[Implement]
-    Build --> Check{flutter analyze and test green?}
+    Build --> Check{flutter analyze, flutter test and rules tests green?}
     Check -- no --> Build
-    Check -- yes --> Sim[Run on iOS Simulator and screenshot]
-    Sim --> Look{Matches the design and flow?}
+    Check -- yes --> Sim[Run on the Simulator and screenshot]
+    Sim --> Look{Matches the dc.html screen and the flow?}
     Look -- no --> Build
     Look -- yes --> Commit[Conventional commit]
     Commit --> Next([Next milestone])
@@ -50,86 +79,98 @@ flowchart LR
 
 ## Execution Steps
 
-0. **Design review (now):** the user reviews this plan and the design artifacts, then builds the system in Claude Design from `design/CLAUDE_DESIGN_BRIEF.md`.
-1. **M0 Toolchain and scaffold:** the user installs Xcode from the App Store. Claude installs Flutter (via mise), CocoaPods, and the iOS simulator runtime; creates the Flutter app and the `thang_design` package; and adds lint, CI-style `make check`, and a repo `CLAUDE.md` for agent conventions.
-2. **M1 Design system in code:** token-to-Dart generator; light and dark `ThemeData` plus `ThemeExtension`s; the 16 PoC components, each with golden tests; a dev-only gallery route for simulator screenshots. Reconcile the Claude Design export as soon as it lands; this does not block later milestones.
-3. **M2 Data layer:** drift schema, repositories, metric storage with unit conversion, and a seed library of about 15 exercises with YouTube links.
-4. **M3 Library and builder:** exercise editor with a YouTube preview; workout builder with reorderable strength, interval, and cardio blocks.
-5. **M4 Week planner:** seven-day strip, assigning a workout or rest to a day, copy last week.
-6. **M5 Session runner:** strength logging with an auto rest timer, interval engine with cues, cardio timer, wakelock, haptics and sounds, video sheet, pause and end-early.
-7. **M6 Summary and settings:** session summary with the celebration, simple history on Today, units, sounds, and haptics toggles, onboarding unit picker.
-8. **M7 Demo polish:** demo seed data, Dynamic Type and dark mode pass, a scripted demo walkthrough with simulator screenshots, and a known-gaps list.
+0. **Design review:** done. Claude Design v1 is exported to `design/`, and contrast passes in both themes.
+1. **M0 Toolchain and scaffold:** the user installs Xcode. The agent installs Flutter (mise), CocoaPods, a JDK and the Firebase CLI (for the emulators); creates the app and the `thang_design` package; picks the icon set; and adds `make check` and a repo `CLAUDE.md`.
+2. **M1 Design system in code:** generate Dart from the tokens (light and dark); bundle the Fraunces and Nunito fonts; build `Button`, `ProgressBar`, `SetRow`, `StreakCard` and the screen-level pieces the exports use (day strip, toggle, chip, avatar, banner, video card), each with golden tests in both themes. Screen-level pieces not in the design system get flagged for Claude Design.
+3. **M2 Local data:** drift schema; week plan with training days; session and set logs; feel and pain answers; PT notes; streak calculation; a seed PT plan (heel slides, straight leg raises, mini squats).
+4. **M3 Flow 1, setup:** screens 1–3 (set up your week, add exercise with the YouTube preview, your week).
+5. **M4 Flow 1, tracking:** screens 4–5 (doing an exercise with the form video, sets, and feel check; pain flag; session done with streak, progress, and PT note).
+6. **M5 Buddies backend:** Firestore data model and security rules, with tests on the emulator; anonymous sign-in and display name; invite codes; `BuddyService` with Firebase and fake implementations; screen A (your buddies).
+7. **M6 Flow 2:** screens B–D (start with "Let my buddies know", buddy's alert with cheers, cheer banner mid-workout). Demo with two simulators on the emulator, then point at the live project.
+8. **M7 Demo polish:** demo seed data for both people, Dynamic Type and dark-mode pass, a scripted walkthrough with screenshots, and a known-gaps list.
 
 ---
 
 ## Reference: Execution Details
 
-### Decisions from the interview (2026-12-04)
+### Decisions
 
-| Topic | Decision |
-|---|---|
-| Audience | The author and a few friends |
-| Session types | Strength, intervals (HIIT/EMOM), cardio |
-| Recovery | Later phase |
-| Video | One YouTube link per exercise, plays in-app |
-| Planning | Manual weekly builder |
-| Data | On-device only |
-| Look | Warm and friendly: peach/coral and cream |
-| Themes and a11y | Light and dark, Dynamic Type, lb/kg and mi/km toggle |
-| In-session | Haptics and sounds, keep screen awake, inline video, auto rest timer |
-| DS artifacts | Tokens and Flutter theme package; UX flows and DS in Claude Design as source of truth |
-| DS sync | Agent drafts the brief → user builds in Claude Design → export → agent reconciles |
-| Repo | Local only, `~/code/workout-thang` |
-| Autonomy | Fully autonomous to demo, after the design review |
-| Toolchain | User installs Xcode; agent installs the rest |
+| Topic | Decision | Since |
+|---|---|---|
+| Audience | The author and a few friends | Interview |
+| Use cases | PT recovery week; accountability buddies | v1 design |
+| Strength, intervals, cardio runners | Archived, not in this build | v1 design |
+| Video | YouTube link per exercise, opens YouTube | v1 design (was: embedded) |
+| Planning | Training-day toggles plus a PT exercise list | v1 design |
+| Local data | On device (drift) | Interview |
+| Buddy data | Firebase: Auth + Firestore, in-app alerts only | 2026-12-04 |
+| Buddy alerts | "Started" only; workout name hidden unless opted in | 2026-12-04 |
+| Streak | Planned sessions in a row | 2026-12-04 |
+| Look | v1: terracotta brand, sunflower accent, sage, cocoa on cream; Fraunces and Nunito | v1 design |
+| Themes and a11y | Light and dark, Dynamic Type, WCAG AA (`tool/check_contrast.py`) | Interview |
+| Units | lb/kg per set row (`SetRow` `unit`), bodyweight shows reps only | v1 design |
+| Source of truth | Claude Design for looks; `design/UX_FLOWS.md` for behavior | Interview |
+| Repo | Local only, `~/code/workout-thang` | Interview |
+| Autonomy | Fully autonomous to the demo | Interview |
 
-### Packages (versions to pin and verify in M0)
+### Screens → milestones
+
+| Screen | Export | Milestone |
+|---|---|---|
+| 1 Set up your week | `design/ux-flows/Main.dc.html` | M3 |
+| 2 Add exercise | `design/ux-flows/AddExercise.dc.html` | M3 |
+| 3 Your week | `design/ux-flows/WeekPlan.dc.html` | M3 |
+| 4 Doing an exercise | `design/ux-flows/DoExercise.dc.html` | M4 |
+| 5 Session done | `design/ux-flows/Done.dc.html` | M4 |
+| A Your buddies | `design/ux-flows/BuddySettings.dc.html` | M5 |
+| B Start workout | `design/ux-flows/StartNotify.dc.html` | M6 |
+| C Buddy's alert | `design/ux-flows/BuddyAlert.dc.html` | M6 |
+| D Cheer received | `design/ux-flows/CheerReceived.dc.html` | M6 |
+
+### Packages (versions pinned and checked in M0)
 
 | Need | Package |
 |---|---|
 | State | `flutter_riverpod` |
 | Routing | `go_router` |
-| Storage | `drift`, `drift_flutter`, `sqlite3_flutter_libs` |
-| YouTube | `youtube_player_iframe` |
-| External links | `url_launcher` |
-| Screen awake | `wakelock_plus` |
-| Sounds | `audioplayers` (bundled beep assets) |
-| Icons | `phosphor_flutter` |
-| Haptics | Flutter SDK `HapticFeedback` (no package) |
+| Local storage | `drift`, `drift_flutter` |
+| Firebase | `firebase_core`, `firebase_auth`, `cloud_firestore` (set up with the FlutterFire CLI) |
+| Open YouTube | `url_launcher` |
+| Icons | To choose in M0: rounded 2px line icons per `DESIGN_SYSTEM.md` (candidate: Lucide) |
+| Haptics | Flutter SDK `HapticFeedback` (set done) |
+| Rules tests | `@firebase/rules-unit-testing` (Node, against the emulator) |
 
-### Data model (draft)
+### Local data model (drift, draft)
 
 | Table | Key columns |
 |---|---|
-| `exercises` | id, name, type (strength/intervals/cardio), youtube_url, default_targets_json |
-| `workouts` | id, name, notes |
-| `workout_blocks` | id, workout_id, exercise_id, position, targets_json |
-| `plan_days` | date (PK), workout_id nullable, is_rest |
-| `sessions` | id, date, workout_id, started_at, ended_at, status, snapshot_json |
-| `set_logs` | id, session_id, block_position, set_index, weight_kg, reps, duration_s, distance_m |
-| `settings` | weight_unit, distance_unit, sounds_on, haptics_on |
+| `exercises` | id, name, sets, reps, weight, unit (lb/kg/bodyweight), youtube_url, pt_notes |
+| `plan` | id, training_days (weekday set), exercise order |
+| `sessions` | id, date, started_at, ended_at, status, pt_note |
+| `set_logs` | id, session_id, exercise_id, set_number, reps, weight, done |
+| `exercise_feedback` | session_id, exercise_id, feel (easy/just_right/hard/painful), flagged_for_pt |
 
-### Repo layout (target)
+### Firestore model (draft)
 
-```
-workout-thang/
-├── design/            tokens, DS doc, UX flows, Claude Design brief/export
-├── packages/
-│   └── thang_design/  generated theme + components + goldens
-├── app/               Flutter iOS app (features/, data/, routing/)
-├── tool/              check_contrast.py, token generator
-└── CLAUDE.md          agent conventions (M0)
-```
+| Collection | Fields | Read / write rule |
+|---|---|---|
+| `users/{uid}` | display_name, share_workout_name | Owner writes; buddies read the name |
+| `invites/{code}` | from_uid, created_at, accepted_by | Creator writes; any signed-in user can accept once |
+| `buddies/{pairId}` | uids [a, b], notify {uid: bool} | Only the two members |
+| `alerts/{id}` | from_uid, to_uids[], workout_name?, created_at | Sender writes; only `to_uids` read |
+| `cheers/{id}` | alert_id, from_uid, to_uid, preset, created_at | Buddy writes; only `to_uid` reads |
 
 ### Blockers and open questions
 
 | Item | Owner | Status |
 |---|---|---|
-| Install Xcode (App Store, Apple ID), then `sudo xcode-select -s /Applications/Xcode.app` | User | Open, blocks M0 |
-| Claude Design build and export | User | Open, does not block M0–M1 |
-| Getting it onto friends' phones (TestFlight needs a paid Apple Developer account) | User | Open, after the PoC |
-| Nunito tabular figures | Agent | To verify in M1 (fallback: Inter numerals) |
-| Git remote | User | Deferred (local only for now) |
+| Install Xcode (App Store), then `sudo xcode-select -s /Applications/Xcode.app` | User | Open, blocks M0 |
+| Create the Firebase project (Google account) | User | Open, blocks real-device demo only, not M0–M6 on the emulator |
+| JDK for the Firestore emulator (none installed) | Agent | M0 |
+| `StreakCard` copy and `days` prop → sessions in a row | User, in Claude Design | Open, does not block |
+| Screen-level pieces (day strip, toggle, chip, avatar, banner, video card) aren't design system components | User, in Claude Design | Flagged in M1 |
+| Anonymous sign-in loses identity on reinstall | — | Known gap for the PoC |
+| Getting it onto friends' phones (TestFlight needs a paid Apple Developer account) | User | After the PoC |
 
 ### Verification commands
 
@@ -138,4 +179,5 @@ workout-thang/
 | Token contrast | `python3 tool/check_contrast.py` |
 | Static analysis | `flutter analyze` (M0+) |
 | Unit, widget, and golden tests | `flutter test` (M1+) |
+| Security rules tests | `firebase emulators:exec --only firestore "npm test"` (M5+) |
 | Simulator screenshot | `xcrun simctl io booted screenshot <file>.png` (M1+) |
