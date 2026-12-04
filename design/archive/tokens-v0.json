@@ -1,0 +1,659 @@
+{
+  "$description": "Workout Thang design tokens, draft v0 (W3C DTCG format). Pending reconciliation with the Claude Design export; see design/CLAUDE_DESIGN_BRIEF.md. Semantic tokens reference primitives; components consume semantic tokens only.",
+  "primitive": {
+    "color": {
+      "$type": "color",
+      "coral": {
+        "50": {
+          "$value": "#FFF3EE"
+        },
+        "100": {
+          "$value": "#FFE0D3"
+        },
+        "200": {
+          "$value": "#FFC2AB"
+        },
+        "300": {
+          "$value": "#FF9F7F"
+        },
+        "400": {
+          "$value": "#FF8360"
+        },
+        "500": {
+          "$value": "#F26A45"
+        },
+        "600": {
+          "$value": "#D4532F"
+        },
+        "700": {
+          "$value": "#A93F22"
+        },
+        "800": {
+          "$value": "#7E2F1A"
+        },
+        "900": {
+          "$value": "#552012"
+        }
+      },
+      "cream": {
+        "0": {
+          "$value": "#FFFFFF"
+        },
+        "50": {
+          "$value": "#FFFBF5"
+        },
+        "100": {
+          "$value": "#FBF3E8"
+        },
+        "200": {
+          "$value": "#F3E8D9"
+        },
+        "300": {
+          "$value": "#E4D6C4"
+        },
+        "400": {
+          "$value": "#C8B6A1"
+        },
+        "500": {
+          "$value": "#9D8B77"
+        },
+        "600": {
+          "$value": "#6F6054"
+        },
+        "700": {
+          "$value": "#52463D"
+        },
+        "800": {
+          "$value": "#3A312B"
+        },
+        "850": {
+          "$value": "#2E2621"
+        },
+        "900": {
+          "$value": "#241D19"
+        },
+        "950": {
+          "$value": "#1A1512"
+        }
+      },
+      "sage": {
+        "100": {
+          "$value": "#E2EFE1"
+        },
+        "300": {
+          "$value": "#A6CBA6"
+        },
+        "500": {
+          "$value": "#5C9A61"
+        },
+        "700": {
+          "$value": "#3B6B40"
+        },
+        "900": {
+          "$value": "#1D3320"
+        }
+      },
+      "plum": {
+        "100": {
+          "$value": "#F0E6F7"
+        },
+        "300": {
+          "$value": "#C7A6E0"
+        },
+        "500": {
+          "$value": "#8E5BB5"
+        },
+        "700": {
+          "$value": "#643C86"
+        },
+        "900": {
+          "$value": "#33204A"
+        }
+      },
+      "sky": {
+        "100": {
+          "$value": "#DEEEFA"
+        },
+        "300": {
+          "$value": "#93C3EA"
+        },
+        "500": {
+          "$value": "#3D8FD1"
+        },
+        "700": {
+          "$value": "#25659A"
+        },
+        "900": {
+          "$value": "#11304A"
+        }
+      },
+      "amber": {
+        "100": {
+          "$value": "#FFF0CC"
+        },
+        "300": {
+          "$value": "#F7CC6B"
+        },
+        "500": {
+          "$value": "#E0A013"
+        },
+        "700": {
+          "$value": "#8F6300"
+        }
+      },
+      "berry": {
+        "100": {
+          "$value": "#FBE1E5"
+        },
+        "300": {
+          "$value": "#F29AAA"
+        },
+        "500": {
+          "$value": "#D64560"
+        },
+        "700": {
+          "$value": "#A12A41"
+        },
+        "900": {
+          "$value": "#4A1622"
+        }
+      }
+    }
+  },
+  "semantic": {
+    "light": {
+      "$type": "color",
+      "bg": {
+        "canvas": {
+          "$value": "{primitive.color.cream.50}"
+        },
+        "surface": {
+          "$value": "{primitive.color.cream.0}"
+        },
+        "surfaceSunken": {
+          "$value": "{primitive.color.cream.100}"
+        },
+        "accentSoft": {
+          "$value": "{primitive.color.coral.50}"
+        }
+      },
+      "text": {
+        "primary": {
+          "$value": "{primitive.color.cream.900}"
+        },
+        "secondary": {
+          "$value": "{primitive.color.cream.600}"
+        },
+        "accent": {
+          "$value": "{primitive.color.coral.700}"
+        },
+        "onAccent": {
+          "$value": "{primitive.color.cream.950}"
+        },
+        "success": {
+          "$value": "{primitive.color.sage.700}"
+        },
+        "danger": {
+          "$value": "{primitive.color.berry.700}"
+        }
+      },
+      "accent": {
+        "default": {
+          "$value": "{primitive.color.coral.400}"
+        },
+        "pressed": {
+          "$value": "{primitive.color.coral.500}"
+        }
+      },
+      "border": {
+        "subtle": {
+          "$value": "{primitive.color.cream.200}"
+        },
+        "strong": {
+          "$value": "{primitive.color.cream.400}"
+        },
+        "focus": {
+          "$value": "{primitive.color.coral.600}"
+        }
+      },
+      "status": {
+        "success": {
+          "$value": "{primitive.color.sage.500}"
+        },
+        "successSoft": {
+          "$value": "{primitive.color.sage.100}"
+        },
+        "warning": {
+          "$value": "{primitive.color.amber.500}"
+        },
+        "warningSoft": {
+          "$value": "{primitive.color.amber.100}"
+        },
+        "danger": {
+          "$value": "{primitive.color.berry.500}"
+        },
+        "dangerSoft": {
+          "$value": "{primitive.color.berry.100}"
+        }
+      },
+      "session": {
+        "strength": {
+          "$value": "{primitive.color.coral.700}"
+        },
+        "strengthSoft": {
+          "$value": "{primitive.color.coral.100}"
+        },
+        "intervals": {
+          "$value": "{primitive.color.plum.700}"
+        },
+        "intervalsSoft": {
+          "$value": "{primitive.color.plum.100}"
+        },
+        "cardio": {
+          "$value": "{primitive.color.sky.700}"
+        },
+        "cardioSoft": {
+          "$value": "{primitive.color.sky.100}"
+        },
+        "rest": {
+          "$value": "{primitive.color.sage.700}"
+        },
+        "restSoft": {
+          "$value": "{primitive.color.sage.100}"
+        }
+      },
+      "timer": {
+        "work": {
+          "$value": "{primitive.color.coral.600}"
+        },
+        "rest": {
+          "$value": "{primitive.color.sage.500}"
+        },
+        "track": {
+          "$value": "{primitive.color.cream.200}"
+        }
+      }
+    },
+    "dark": {
+      "$type": "color",
+      "bg": {
+        "canvas": {
+          "$value": "{primitive.color.cream.950}"
+        },
+        "surface": {
+          "$value": "{primitive.color.cream.900}"
+        },
+        "surfaceSunken": {
+          "$value": "{primitive.color.cream.850}"
+        },
+        "accentSoft": {
+          "$value": "{primitive.color.coral.900}"
+        }
+      },
+      "text": {
+        "primary": {
+          "$value": "{primitive.color.cream.100}"
+        },
+        "secondary": {
+          "$value": "{primitive.color.cream.400}"
+        },
+        "accent": {
+          "$value": "{primitive.color.coral.300}"
+        },
+        "onAccent": {
+          "$value": "{primitive.color.cream.950}"
+        },
+        "success": {
+          "$value": "{primitive.color.sage.300}"
+        },
+        "danger": {
+          "$value": "{primitive.color.berry.300}"
+        }
+      },
+      "accent": {
+        "default": {
+          "$value": "{primitive.color.coral.400}"
+        },
+        "pressed": {
+          "$value": "{primitive.color.coral.300}"
+        }
+      },
+      "border": {
+        "subtle": {
+          "$value": "{primitive.color.cream.800}"
+        },
+        "strong": {
+          "$value": "{primitive.color.cream.600}"
+        },
+        "focus": {
+          "$value": "{primitive.color.coral.300}"
+        }
+      },
+      "status": {
+        "success": {
+          "$value": "{primitive.color.sage.300}"
+        },
+        "successSoft": {
+          "$value": "{primitive.color.sage.900}"
+        },
+        "warning": {
+          "$value": "{primitive.color.amber.300}"
+        },
+        "warningSoft": {
+          "$value": "{primitive.color.amber.700}"
+        },
+        "danger": {
+          "$value": "{primitive.color.berry.300}"
+        },
+        "dangerSoft": {
+          "$value": "{primitive.color.berry.900}"
+        }
+      },
+      "session": {
+        "strength": {
+          "$value": "{primitive.color.coral.300}"
+        },
+        "strengthSoft": {
+          "$value": "{primitive.color.coral.900}"
+        },
+        "intervals": {
+          "$value": "{primitive.color.plum.300}"
+        },
+        "intervalsSoft": {
+          "$value": "{primitive.color.plum.900}"
+        },
+        "cardio": {
+          "$value": "{primitive.color.sky.300}"
+        },
+        "cardioSoft": {
+          "$value": "{primitive.color.sky.900}"
+        },
+        "rest": {
+          "$value": "{primitive.color.sage.300}"
+        },
+        "restSoft": {
+          "$value": "{primitive.color.sage.900}"
+        }
+      },
+      "timer": {
+        "work": {
+          "$value": "{primitive.color.coral.400}"
+        },
+        "rest": {
+          "$value": "{primitive.color.sage.300}"
+        },
+        "track": {
+          "$value": "{primitive.color.cream.800}"
+        }
+      }
+    }
+  },
+  "typography": {
+    "$description": "Sizes in logical pixels at the default text scale. Body styles scale with iOS Dynamic Type; display.timer is clamped (see DESIGN_SYSTEM.md). fontFamily 'Nunito' is bundled as an asset, not fetched at runtime.",
+    "fontFamily": {
+      "$type": "fontFamily",
+      "base": {
+        "$value": "Nunito"
+      }
+    },
+    "style": {
+      "$type": "typography",
+      "display.timer": {
+        "$value": {
+          "fontSize": 80,
+          "lineHeight": 84,
+          "fontWeight": 800,
+          "tabularFigures": true
+        }
+      },
+      "display.lg": {
+        "$value": {
+          "fontSize": 40,
+          "lineHeight": 44,
+          "fontWeight": 800
+        }
+      },
+      "title.lg": {
+        "$value": {
+          "fontSize": 28,
+          "lineHeight": 34,
+          "fontWeight": 800
+        }
+      },
+      "title.md": {
+        "$value": {
+          "fontSize": 22,
+          "lineHeight": 28,
+          "fontWeight": 700
+        }
+      },
+      "title.sm": {
+        "$value": {
+          "fontSize": 18,
+          "lineHeight": 24,
+          "fontWeight": 700
+        }
+      },
+      "body.lg": {
+        "$value": {
+          "fontSize": 17,
+          "lineHeight": 24,
+          "fontWeight": 500
+        }
+      },
+      "body.md": {
+        "$value": {
+          "fontSize": 15,
+          "lineHeight": 22,
+          "fontWeight": 500
+        }
+      },
+      "label.lg": {
+        "$value": {
+          "fontSize": 17,
+          "lineHeight": 22,
+          "fontWeight": 800
+        }
+      },
+      "label.md": {
+        "$value": {
+          "fontSize": 15,
+          "lineHeight": 20,
+          "fontWeight": 700
+        }
+      },
+      "label.sm": {
+        "$value": {
+          "fontSize": 13,
+          "lineHeight": 18,
+          "fontWeight": 700
+        }
+      },
+      "caption": {
+        "$value": {
+          "fontSize": 12,
+          "lineHeight": 16,
+          "fontWeight": 600
+        }
+      },
+      "numeric.md": {
+        "$value": {
+          "fontSize": 22,
+          "lineHeight": 28,
+          "fontWeight": 800,
+          "tabularFigures": true
+        }
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "0": {
+      "$value": "0px"
+    },
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "5": {
+      "$value": "20px"
+    },
+    "6": {
+      "$value": "24px"
+    },
+    "8": {
+      "$value": "32px"
+    },
+    "10": {
+      "$value": "40px"
+    },
+    "12": {
+      "$value": "48px"
+    },
+    "16": {
+      "$value": "64px"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "10px"
+    },
+    "md": {
+      "$value": "16px"
+    },
+    "lg": {
+      "$value": "24px"
+    },
+    "xl": {
+      "$value": "32px"
+    },
+    "pill": {
+      "$value": "999px"
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "hitTarget": {
+      "$value": "44px"
+    },
+    "buttonHeight.md": {
+      "$value": "48px"
+    },
+    "buttonHeight.lg": {
+      "$value": "56px"
+    },
+    "iconSm": {
+      "$value": "18px"
+    },
+    "iconMd": {
+      "$value": "24px"
+    },
+    "timerRing": {
+      "$value": "264px"
+    },
+    "timerRingStroke": {
+      "$value": "16px"
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "$description": "Warm-tinted shadows in light mode. Dark mode drops shadows and uses surface steps (bg.surface over bg.canvas) instead.",
+    "card": {
+      "$value": {
+        "color": "#3A312B14",
+        "offsetX": "0px",
+        "offsetY": "2px",
+        "blur": "8px",
+        "spread": "0px"
+      }
+    },
+    "raised": {
+      "$value": {
+        "color": "#3A312B1F",
+        "offsetX": "0px",
+        "offsetY": "8px",
+        "blur": "24px",
+        "spread": "0px"
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "fast": {
+        "$value": "120ms"
+      },
+      "base": {
+        "$value": "200ms"
+      },
+      "slow": {
+        "$value": "320ms"
+      },
+      "celebrate": {
+        "$value": "600ms"
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [
+          0.2,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "enter": {
+        "$value": [
+          0.0,
+          0.0,
+          0.2,
+          1.0
+        ]
+      },
+      "exit": {
+        "$value": [
+          0.4,
+          0.0,
+          1.0,
+          1.0
+        ]
+      },
+      "bounce": {
+        "$value": [
+          0.34,
+          1.56,
+          0.64,
+          1.0
+        ]
+      }
+    }
+  },
+  "haptic": {
+    "$description": "Maps app events to Flutter HapticFeedback calls. Not a DTCG type; consumed by the generator as plain strings.",
+    "selection": {
+      "$value": "selectionClick"
+    },
+    "setLogged": {
+      "$value": "mediumImpact"
+    },
+    "countdownTick": {
+      "$value": "lightImpact"
+    },
+    "phaseChange": {
+      "$value": "heavyImpact"
+    },
+    "sessionComplete": {
+      "$value": "heavyImpact"
+    }
+  }
+}

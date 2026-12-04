@@ -1,0 +1,19 @@
+/* Workout Thang tokens as CSS variables, mirrored from ds/workoutthang/tokens.json */
+:root, [data-theme="light"] {
+  --surface-100: #FBF5EC; --surface-200: #F3E8D8; --ink: #2E2018; --ink-muted: #6B5546;
+  --brand: #B84A24; --on-brand: #FFF8F0; --accent: #E9A23B; --on-accent: #2E2018;
+  --sage: #557848; --on-sage: #FFF8F0; --cocoa: #4A2F22; --focus-ring: #2E2018;
+}
+[data-theme="dark"] {
+  --surface-100: #211812; --surface-200: #2E2219; --ink: #F6EBDD; --ink-muted: #CBB8A3;
+  --brand: #E8805A; --on-brand: #2A1308; --accent: #F0B658; --on-accent: #2E2018;
+  --sage: #9DBB8C; --on-sage: #2E2018; --cocoa: #A8826A; --focus-ring: #F6EBDD;
+}
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 40px;
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-pill: 999px;
+  --font-display: "Fraunces", Georgia, serif; --font-sans: "Nunito", system-ui, sans-serif;
+}
+a.wt-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; }
+a.wt-btn--quiet { text-decoration: underline; }
+a.wt-btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

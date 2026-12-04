@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>This week</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="wt-tokens.css">
+<link rel="stylesheet" href="ds/workoutthang/components/bundle.css">
+<script src="ds/workoutthang/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&amp;family=Nunito:wght@400;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--cocoa)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 20px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+  <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 16px;">
+    <span style="font-size: 13px; line-height: 18px; font-weight: 700; color: var(--ink-muted);">Wednesday</span>
+    <h1 style="margin: 0; font-family: var(--font-display); font-size: 36px; line-height: 40px; font-weight: 700;">Your week</h1>
+  </div>
+
+  <div style="display: flex; gap: 6px;">
+    <sc-for list="{{ week }}" as="d" hint-placeholder-count="7">
+      <div style="{{ d.style }}">
+        <span style="font-size: 12px; font-weight: 700;">{{ d.label }}</span>
+        <span style="font-size: 14px; font-weight: 800; line-height: 18px;">{{ d.mark }}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <x-import component-from-global-scope="WorkoutThang.ProgressBar" value="{{ done }}" max="{{ total }}" label="Sessions this week"></x-import>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--radius-lg); background: var(--surface-200);">
+    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+      <h2 style="margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 30px; font-weight: 600;">Today</h2>
+      <span style="font-size: 13px; font-weight: 700; color: var(--ink-muted);">3 exercises · about 20 min</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--cocoa);">
+        <span style="font-weight: 800;">Heel slides</span><span style="font-size: 13px; color: var(--ink-muted);">2 × 15</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--cocoa);">
+        <span style="font-weight: 800;">Straight leg raises</span><span style="font-size: 13px; color: var(--ink-muted);">3 × 10 · 3 lb</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
+        <span style="font-weight: 800;">Mini squats</span><span style="font-size: 13px; color: var(--ink-muted);">3 × 10</span>
+      </div>
+    </div>
+    <a class="wt-btn" href="DoExercise.dc.html" style="width: 100%;">Start today's session</a>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--radius-md); border: 2px solid var(--cocoa);">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16.5 13.6c2.6.3 4.5 2.2 4.5 4.9"></path></svg>
+    <span style="flex-grow: 1; font-size: 14px; line-height: 20px;">2 buddies will get a heads-up when you start.</span>
+    <a href="BuddySettings.dc.html" style="font-size: 14px; font-weight: 700;">Edit</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var base = 'flex: 1 1 0; min-width: 0; height: 60px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; ';
+    var days = [
+      ['Mon', '✓', 'done'], ['Tue', '', 'rest'], ['Wed', '•', 'today'], ['Thu', '', 'rest'],
+      ['Fri', '', 'plan'], ['Sat', '', 'rest'], ['Sun', '', 'rest']
+    ];
+    var styles = {
+      done: 'background: var(--sage); color: var(--on-sage);',
+      today: 'background: var(--brand); color: var(--on-brand);',
+      plan: 'border: 2px solid var(--cocoa); color: var(--ink);',
+      rest: 'color: var(--ink-muted);'
+    };
+    return {
+      done: 1, total: 3,
+      week: days.map(function (d) { return { label: d[0], mark: d[1], style: base + styles[d[2]] }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

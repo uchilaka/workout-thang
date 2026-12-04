@@ -1,0 +1,18 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-04T23:10:00Z"},"title":"Workout Thang UX Flows","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":390,"h":844,"title":"1 · Set up your week","is_interactive":true},
+"AddExercise.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"2 · Add exercise + form video","is_interactive":true},
+"WeekPlan.dc.html":{"x":940,"y":0,"w":390,"h":844,"title":"3 · This week","is_interactive":true},
+"DoExercise.dc.html":{"x":1410,"y":0,"w":390,"h":844,"title":"4 · Doing an exercise","is_interactive":true},
+"Done.dc.html":{"x":1880,"y":0,"w":390,"h":844,"title":"5 · Session done","is_interactive":true},
+"BuddySettings.dc.html":{"x":0,"y":1264,"w":390,"h":844,"title":"A · Accountability buddies","is_interactive":true},
+"StartNotify.dc.html":{"x":470,"y":1264,"w":390,"h":844,"title":"B · Start workout, buddies notified","is_interactive":true},
+"BuddyAlert.dc.html":{"x":940,"y":1264,"w":390,"h":844,"title":"C · Buddy's in-app alert","is_interactive":true},
+"CheerReceived.dc.html":{"x":1410,"y":1264,"w":390,"h":844,"title":"D · Cheer arrives mid-workout","is_interactive":true}
+},
+"order":["Main.dc.html","AddExercise.dc.html","WeekPlan.dc.html","DoExercise.dc.html","Done.dc.html","BuddySettings.dc.html","StartNotify.dc.html","BuddyAlert.dc.html","CheerReceived.dc.html"],
+"notes":{
+"flow1":{"x":0,"y":-300,"text":"Flow 1 · PT recovery: set up and track your week","kind":"title1","maxW":2270},
+"flow2":{"x":0,"y":964,"text":"Flow 2 · Accountability buddies","kind":"title1","maxW":1800}
+},
+"designSystems":[{"title":"Workout Thang Design System","namespace":"workoutthang","artifact":"","version":"1796426122-a552","copiedAt":"2026-12-04T23:41:00Z"}]}

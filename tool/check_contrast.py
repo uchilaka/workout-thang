@@ -12,36 +12,25 @@ from pathlib import Path
 TOKENS = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent.parent / "design/tokens/tokens.json"
 
 # (foreground, background, minimum ratio). 4.5 = WCAG AA body text;
-# 3.0 = AA large text (>= 18.66px bold) and non-text UI such as rings and borders.
-# accent.default vs bg.canvas is deliberately absent: a filled button is identified
-# by its dark label (text.onAccent), so the fill needs no ratio against the page.
+# 3.0 = AA large text (>= 18.66px bold) and non-text UI such as fills, borders and icons.
+# Each pair is one the v1 screens actually render (design/ux-flows/*.dc.html).
+# brand vs surface-100 as a fill is deliberately absent: a filled button is identified
+# by its on-brand label, so the fill needs no ratio against the page.
 PAIRS = [
-    ("text.primary", "bg.canvas", 4.5),
-    ("text.primary", "bg.surface", 4.5),
-    ("text.primary", "bg.surfaceSunken", 4.5),
-    ("text.secondary", "bg.canvas", 4.5),
-    ("text.secondary", "bg.surface", 4.5),
-    ("text.secondary", "bg.surfaceSunken", 4.5),
-    ("text.accent", "bg.canvas", 4.5),
-    ("text.accent", "bg.surface", 4.5),
-    ("text.accent", "bg.accentSoft", 4.5),
-    ("text.onAccent", "accent.default", 4.5),
-    ("text.onAccent", "accent.pressed", 4.5),
-    ("text.success", "status.successSoft", 4.5),
-    ("text.danger", "status.dangerSoft", 4.5),
-    ("text.primary", "status.warningSoft", 4.5),
-    ("session.strength", "session.strengthSoft", 4.5),
-    ("session.intervals", "session.intervalsSoft", 4.5),
-    ("session.cardio", "session.cardioSoft", 4.5),
-    ("session.rest", "session.restSoft", 4.5),
-    ("session.strength", "bg.surface", 3.0),
-    ("session.intervals", "bg.surface", 3.0),
-    ("session.cardio", "bg.surface", 3.0),
-    ("session.rest", "bg.surface", 3.0),
-    ("timer.work", "bg.canvas", 3.0),
-    ("timer.rest", "bg.canvas", 3.0),
-    ("border.focus", "bg.surface", 3.0),
-    ("text.primary", "bg.accentSoft", 4.5),
+    ("ink", "surface-100", 4.5),
+    ("ink", "surface-200", 4.5),
+    ("ink-muted", "surface-100", 4.5),
+    ("ink-muted", "surface-200", 4.5),
+    ("brand", "surface-100", 4.5),         # links and key numbers set in brand
+    ("on-brand", "brand", 4.5),            # primary button labels, avatar initials
+    ("on-accent", "accent", 4.5),          # streak card, cheer banner, avatar initials
+    ("on-sage", "sage", 4.5),              # avatar initials, day labels and set checks on sage
+    ("surface-100", "cocoa", 4.5),         # text on the cocoa video card and buddy alert
+    ("sage", "surface-200", 3.0),          # progress fill on its track
+    ("cocoa", "surface-100", 3.0),         # input, toggle and chip borders
+    ("cocoa", "surface-200", 3.0),
+    ("focus-ring", "surface-100", 3.0),
+    ("focus-ring", "surface-200", 3.0),
 ]
 
 

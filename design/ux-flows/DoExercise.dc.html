@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Straight leg raises</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="wt-tokens.css">
+<link rel="stylesheet" href="ds/workoutthang/components/bundle.css">
+<script src="ds/workoutthang/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&amp;family=Nunito:wght@400;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--cocoa)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 16px;">
+    <a href="WeekPlan.dc.html" style="font-size: 14px; font-weight: 700;">Pause</a>
+    <span style="font-size: 13px; font-weight: 700; color: var(--ink-muted);">Exercise 2 of 3</span>
+  </div>
+  <h1 style="margin: 0; font-family: var(--font-display); font-size: 32px; line-height: 36px; font-weight: 700;">Straight leg raises</h1>
+
+  <a href="https://www.youtube.com/" style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-md); background: var(--cocoa); color: var(--surface-100); text-decoration: none;">
+    <span style="width: 96px; height: 60px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--surface-100); color: var(--cocoa); display: flex; align-items: center; justify-content: center;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7.5l8 4.5-8 4.5z"></path></svg>
+    </span>
+    <span style="display: flex; flex-direction: column; gap: 2px;">
+      <span style="font-weight: 800; font-size: 15px; line-height: 20px;">Watch the form video</span>
+      <span style="font-size: 13px; line-height: 18px;">Opens YouTube · [video length]</span>
+    </span>
+  </a>
+
+  <div style="display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--ink-muted);">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><path d="M4 5h16v11H9l-5 4z"></path></svg>
+    <span>From your PT: "Tighten your thigh first, then lift slowly."</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px;">
+    <sc-for list="{{ sets }}" as="s" hint-placeholder-count="3">
+      <x-import component-from-global-scope="WorkoutThang.SetRow" number="{{ s.n }}" weight="{{ s.w }}" reps="{{ s.r }}" done="{{ s.done }}" on-toggle="{{ s.toggle }}"></x-import>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px;">
+    <span style="font-size: 13px; line-height: 18px; font-weight: 700;">How did that feel?</span>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+      <sc-for list="{{ feels }}" as="f" hint-placeholder-count="4">
+        <button type="button" aria-pressed="{{ f.on }}" onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ showPainNote }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; line-height: 18px; color: var(--ink);">Let's stop this one here. We'll flag it so you can tell your PT.</span>
+    </sc-if>
+  </div>
+
+  <a class="wt-btn" href="Done.dc.html" style="width: 100%; margin-top: auto;">Next exercise</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { done: [true, true, false], feel: 'Just right' };
+  }
+  renderVals() {
+    var self = this;
+    var done = this.state.done;
+    var feel = this.state.feel;
+    var base = 'min-height: 44px; border-radius: 999px; font: 700 14px/1 var(--font-sans); cursor: pointer; ';
+    return {
+      sets: done.map(function (d, i) {
+        return { n: i + 1, w: 3, r: 10, done: d, toggle: function () { var next = done.slice(); next[i] = !next[i]; self.setState({ done: next }); } };
+      }),
+      feels: ['Easy', 'Just right', 'Hard', 'Painful'].map(function (l) {
+        var on = l === feel;
+        return { label: l, on: on, pick: function () { self.setState({ feel: l }); },
+          style: base + (on ? 'background: var(--ink); color: var(--surface-100); border: 2px solid var(--ink);' : 'background: transparent; color: var(--ink); border: 2px solid var(--cocoa);') };
+      }),
+      showPainNote: feel === 'Painful'
+    };
+  }
+}
+</script>
+</body>
+</html>

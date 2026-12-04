@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountability buddies</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="wt-tokens.css">
+<link rel="stylesheet" href="ds/workoutthang/components/bundle.css">
+<script src="ds/workoutthang/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&amp;family=Nunito:wght@400;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--brand)}a:hover{color:var(--cocoa)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 20px; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans);">
+  <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px;">
+    <h1 style="margin: 0; font-family: var(--font-display); font-size: 36px; line-height: 40px; font-weight: 700;">Your buddies</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 24px; color: var(--ink-muted);">Pick who gets a heads-up in the app when you start a workout. They can send you a cheer.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px;">
+    <sc-for list="{{ buddies }}" as="b" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--surface-200);">
+        <span aria-hidden="true" style="{{ b.avatarStyle }}">{{ b.initial }}</span>
+        <span style="flex-grow: 1; display: flex; flex-direction: column;">
+          <span style="font-weight: 800; font-size: 16px; line-height: 22px;">{{ b.name }}</span>
+          <span style="font-size: 13px; line-height: 18px; color: var(--ink-muted);">{{ b.status }}</span>
+        </span>
+        <button type="button" aria-pressed="{{ b.on }}" aria-label="{{ b.aria }}" onClick="{{ b.toggle }}" style="{{ b.trackStyle }}"><span style="{{ b.knobStyle }}"></span></button>
+      </div>
+    </sc-for>
+    <button type="button" class="wt-btn wt-btn--secondary" style="width: 100%;">Invite a buddy</button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px;">
+    <span style="font-size: 13px; line-height: 18px; font-weight: 700;">What they'll see</span>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <span style="font-size: 14px; line-height: 20px;">Include the workout name</span>
+      <button type="button" aria-pressed="{{ shareName }}" aria-label="Include the workout name" onClick="{{ toggleName }}" style="{{ nameTrack }}"><span style="{{ nameKnob }}"></span></button>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: var(--radius-md); border: 2px solid var(--cocoa);">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg>
+      <span style="font-size: 14px; line-height: 20px;">{{ preview }}</span>
+    </div>
+    <span style="font-size: 13px; line-height: 18px; color: var(--ink-muted);">Off by default, so your PT details stay private.</span>
+  </div>
+
+  <a class="wt-btn" href="StartNotify.dc.html" style="width: 100%; margin-top: auto;">Done</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { on: [true, true, false], shareName: false };
+  }
+  renderVals() {
+    var self = this;
+    var on = this.state.on;
+    var people = [['Sam', 'Buddy since October'], ['Priya', 'Buddy since November'], ['Dee', 'Invite accepted']];
+    var colors = ['var(--brand)', 'var(--sage)', 'var(--accent)'];
+    var inks = ['var(--on-brand)', 'var(--on-sage)', 'var(--on-accent)'];
+    function track(isOn) { return 'width: 52px; height: 32px; flex-shrink: 0; padding: 0; border-radius: 999px; cursor: pointer; display: flex; align-items: center; box-sizing: border-box; border: 2px solid ' + (isOn ? 'var(--brand); background: var(--brand); justify-content: flex-end;' : 'var(--cocoa); background: transparent; justify-content: flex-start;'); }
+    function knob(isOn) { return 'width: 22px; height: 22px; margin: 0 3px; border-radius: 999px; background: ' + (isOn ? 'var(--on-brand)' : 'var(--cocoa)') + ';'; }
+    var share = this.state.shareName;
+    return {
+      buddies: people.map(function (p, i) {
+        return {
+          name: p[0], status: p[1], initial: p[0][0], on: on[i],
+          aria: 'Notify ' + p[0],
+          avatarStyle: 'width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 800; background: ' + colors[i] + '; color: ' + inks[i] + ';',
+          trackStyle: track(on[i]), knobStyle: knob(on[i]),
+          toggle: function () { var next = on.slice(); next[i] = !next[i]; self.setState({ on: next }); }
+        };
+      }),
+      shareName: share,
+      nameTrack: track(share), nameKnob: knob(share),
+      toggleName: function () { self.setState({ shareName: !share }); },
+      preview: share ? 'Alex just started Knee rehab · Day 3. Send a cheer?' : 'Alex just started a workout. Send a cheer?'
+    };
+  }
+}
+</script>
+</body>
+</html>
