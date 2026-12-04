@@ -22,4 +22,4 @@ python3 tool/check_contrast.py
 
 ## Plan
 
-The build plan lives outside the repo at `~/project-plans/workout-thang/poc-build-plan.md`.
+See [`docs/poc-build-plan.md`](docs/poc-build-plan.md).
