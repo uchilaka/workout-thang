@@ -13,3 +13,7 @@ build/
 **/ios/Flutter/flutter_export_environment.sh
 *.iml
 .idea/
+
+# Personal Claude Code instructions (push identity), not shared
+CLAUDE.local.md
+.claude/settings.local.json
